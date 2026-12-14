@@ -27,9 +27,9 @@ export default function Modal({ modalId, title, children, footer, maxWidth = 'lg
       aria-labelledby={`${modalId}-label`}
     >
       <div
-        className={`hs-overlay-open:mt-7 hs-overlay-open:opacity-100 hs-overlay-open:duration-500 mt-0 opacity-0 ease-out transition-all ${maxWidthClasses[maxWidth]} sm:w-full m-3 sm:mx-auto`}
+        className={`hs-overlay-open:mt-7 hs-overlay-open:opacity-100 hs-overlay-open:duration-500 mt-0 opacity-0 ease-out transition-all ${maxWidthClasses[maxWidth]} sm:w-full m-3 h-[calc(100%-3.5rem)] sm:mx-auto`}
       >
-        <div className="flex flex-col bg-white border border-gray-200 shadow-sm rounded-xl pointer-events-auto">
+        <div className="max-h-full overflow-hidden flex flex-col bg-white border border-gray-200 shadow-sm rounded-xl pointer-events-auto">
           <div className="flex justify-between items-center py-3 px-4 border-b border-gray-200">
             <h3 id={`${modalId}-label`} className="font-bold text-gray-800">
               {title}
@@ -58,7 +58,7 @@ export default function Modal({ modalId, title, children, footer, maxWidth = 'lg
               </svg>
             </button>
           </div>
-          <div className="p-4 overflow-y-auto">{children}</div>
+          <div className="p-4 overflow-y-auto overscroll-contain">{children}</div>
           {footer && (
             <div className="flex justify-end items-center gap-x-2 py-3 px-4 border-t border-gray-200">
               {footer}
