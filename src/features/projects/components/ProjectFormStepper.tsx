@@ -18,7 +18,7 @@ import {
   createTracksForType,
   isTracklistEmpty,
   renumberTracks,
-  spotifyTracksToDraft,
+  replaceTracksFromSpotify,
   validateStep1,
   validateStep3,
 } from '../utils/projectForm'
@@ -59,8 +59,7 @@ export function ProjectFormStepper({
 
   const spotifyTracklist = useSpotifyProjectTracklist()
   const tracklistIsEmpty = isTracklistEmpty(draft.tracks)
-  const canImportFromSpotify =
-    draft.name.trim().length > 0 && draft.artists.length > 0 && tracklistIsEmpty
+  const canImportFromSpotify = draft.name.trim().length > 0 && draft.artists.length > 0
 
   const updateDraft = (patch: Partial<ProjectDraft>) => {
     setDraft(current => ({ ...current, ...patch }))
@@ -161,15 +160,10 @@ export function ProjectFormStepper({
   }
 
   const handleConfirmSpotifyTracklist = () => {
-    if (!tracklistIsEmpty || spotifyDraftTracks.length === 0) return
+    if (spotifyDraftTracks.length === 0) return
 
-    updateDraft({
-      tracks: spotifyTracksToDraft(
-        spotifyDraftTracks.map(track => track.name),
-        draft.artists,
-        draft.type,
-      ),
-    })
+    const trackNames = spotifyDraftTracks.map(track => track.name)
+    setDraft(current => replaceTracksFromSpotify(current, trackNames))
     setSpotifyDraftTracks([])
     setSpotifyTracklistError(null)
     closeOverlay(SPOTIFY_TRACKLIST_DRAFT_MODAL_ID)
@@ -419,11 +413,19 @@ export function ProjectFormStepper({
                   Ajoutez des artistes principaux à l&apos;étape 2 pour importer depuis Spotify.
                 </p>
               )}
-              {draft.artists.length > 0 && !tracklistIsEmpty && (
+              {canImportFromSpotify && !tracklistIsEmpty && (
                 <p className="text-xs text-gray-500">
-                  La tracklist contient déjà des titres. L&apos;import Spotify n&apos;est disponible
-                  que sur une tracklist vide.
+                  Importer depuis Spotify remplacera la tracklist actuelle.
                 </p>
+              )}
+
+              {draft.tracks.length === 0 && (
+                <div className="rounded-xl border border-dashed border-gray-200 px-4 py-8 text-center">
+                  <p className="text-sm text-gray-600">Aucun titre pour le moment.</p>
+                  <p className="mt-1 text-xs text-gray-500">
+                    Ajoutez un titre ou importez la tracklist depuis Spotify.
+                  </p>
+                </div>
               )}
 
               {draft.tracks.map((track, index) => (
@@ -433,7 +435,7 @@ export function ProjectFormStepper({
                 >
                   <div className="flex justify-between items-center">
                     <h3 className="text-sm font-semibold text-gray-800">Titre {track.trackNumber}</h3>
-                    {!isSingle && draft.tracks.length > 1 && (
+                    {!isSingle && (
                       <button
                         type="button"
                         onClick={() => removeTrack(index)}
@@ -577,6 +579,7 @@ export function ProjectFormStepper({
         interpreters={draft.artists}
         isLoading={spotifyTracklist.isPending}
         error={spotifyTracklistError}
+        replacedTrackCount={tracklistIsEmpty ? 0 : draft.tracks.length}
         onConfirm={handleConfirmSpotifyTracklist}
       />
     </div>

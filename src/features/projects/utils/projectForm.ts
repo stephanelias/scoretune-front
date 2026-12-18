@@ -52,7 +52,7 @@ export function isTracklistEmpty(tracks: TrackDraft[]): boolean {
   )
 }
 
-export function spotifyTracksToDraft(
+function spotifyTracksToDraft(
   trackNames: string[],
   interpreters: ProjectDraft['artists'],
   type: ProjectType,
@@ -65,6 +65,16 @@ export function spotifyTracksToDraft(
     interpreters: [...interpreters],
     featurings: [],
   }))
+}
+
+export function replaceTracksFromSpotify(
+  draft: ProjectDraft,
+  trackNames: string[],
+): ProjectDraft {
+  return {
+    ...draft,
+    tracks: spotifyTracksToDraft(trackNames, draft.artists, draft.type),
+  }
 }
 
 export function validateStep1(draft: ProjectDraft): string | null {
