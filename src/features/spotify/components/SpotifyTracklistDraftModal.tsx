@@ -8,6 +8,8 @@ interface SpotifyTracklistDraftModalProps {
   interpreters: ArtistSummaryDto[]
   isLoading?: boolean
   error?: string | null
+  /** Nombre de titres du formulaire qui seront remplacés ; 0 si la tracklist est vide. */
+  replacedTrackCount?: number
   onConfirm: () => void
 }
 
@@ -16,9 +18,16 @@ export function SpotifyTracklistDraftModal({
   interpreters,
   isLoading = false,
   error,
+  replacedTrackCount = 0,
   onConfirm,
 }: SpotifyTracklistDraftModalProps) {
   const interpreterNames = interpreters.map(artist => artist.name).join(', ')
+  const isReplacement = replacedTrackCount > 0
+  const showReplacementWarning = isReplacement && !error && (isLoading || tracks.length > 0)
+  const replacementWarning =
+    replacedTrackCount === 1
+      ? 'Le titre actuel, avec ses interprètes et featurings, sera remplacé.'
+      : `Les ${replacedTrackCount} titres actuels, avec leurs interprètes et featurings, seront remplacés.`
 
   return (
     <Modal
@@ -40,11 +49,20 @@ export function SpotifyTracklistDraftModal({
             disabled={isLoading || tracks.length === 0}
             className="py-2 px-3 inline-flex items-center gap-x-2 text-sm font-medium rounded-lg border border-transparent bg-gray-800 text-white hover:bg-gray-900 focus:outline-none focus:bg-gray-900 disabled:opacity-50 disabled:pointer-events-none"
           >
-            Valider
+            {isReplacement ? 'Remplacer la tracklist' : 'Valider'}
           </button>
         </>
       }
     >
+      {showReplacementWarning && (
+        <div
+          className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+          role="alert"
+        >
+          {replacementWarning}
+        </div>
+      )}
+
       {error && (
         <div className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
           {error}
